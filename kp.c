@@ -1,80 +1,127 @@
-#define _CRT_SECURE_NO_WARNINGS
-#include <stdio.h>
-#include <locale.h>
+#include <ctype.h>
 #include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
-double Q(double X)
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
+#define MEASUREMENT_COUNT 50
+#define X_MIN 10.0
+#define X_MAX 70.0
+#define UCL 64.32
+#define INPUT_SIZE 128
+
+/* Читает температуру из строки. Возвращает 1 при успехе и 0 при ошибке. */
+int read_temperature(const char *input, double *temperature);
+
+/* Вычисляет Q для температуры из допустимого диапазона [X_MIN, X_MAX]. */
+double compute_q(double temperature);
+
+/* Возвращает 1 при превышении UCL и 0 в остальных случаях. */
+int check_control(double q_value);
+
+int main(void)
 {
-    if (X < 25)
+    char input[INPUT_SIZE];
+    double temperature;
+    double q_value;
+    int measurement;
+    int extra_char;
+    int state;
+
+#ifdef _WIN32
+    SetConsoleOutputCP(CP_UTF8);
+#endif
+
+    puts("Программа мониторинга температуры сырья.");
+    printf("Вычисляет Q(X) и сравнивает его с верхней границей UCL = %.2f.\n", UCL);
+    printf("Введите %d измерений. Для дробной части используйте точку.\n\n",
+           MEASUREMENT_COUNT);
+
+    for (measurement = 1; measurement <= MEASUREMENT_COUNT;)
     {
-        return 3 * (X - 25) + 10;
+        printf("Измерение %d из %d. Введите температуру от %.0f до %.0f °C: ",
+               measurement, MEASUREMENT_COUNT, X_MIN, X_MAX);
+        fflush(stdout);
+
+        if (fgets(input, sizeof input, stdin) == NULL)
+        {
+            fputs("\nВвод прерван до завершения всех измерений.\n", stderr);
+            return EXIT_FAILURE;
+        }
+
+        if (strchr(input, '\n') == NULL && !feof(stdin))
+        {
+            do
+            {
+                extra_char = getchar();
+            } while (extra_char != '\n' && extra_char != EOF);
+
+            puts("Слишком длинная строка. Повторите ввод.");
+            continue;
+        }
+
+        if (!read_temperature(input, &temperature))
+        {
+            puts("Ошибка ввода. Введите одно число из указанного диапазона.");
+            continue;
+        }
+
+        q_value = compute_q(temperature);
+        state = check_control(q_value);
+
+        printf("Q = %.2f. %s\n", q_value,
+               state ? "Превышение UCL" : "Верхняя граница не превышена");
+        measurement++;
     }
-    else if (X <= 45)
-    {
-        return 2 * sqrt(X - 25) + 45;
-    }
-    else
-    {
-        return (X - 45) * (X - 45) / 4 + 55;
-    }
+
+    return EXIT_SUCCESS;
 }
 
-int main()
+int read_temperature(const char *input, double *temperature)
 {
-    setlocale(LC_ALL, "Russian");
+    char *end;
+    double value;
 
-    double X[50], q[50];
-    double sum = 0, sred, med;
-    double a[20], t;
-
-    for (int i = 0; i < 50; i++)
+    value = strtod(input, &end);
+    if (end == input || !(value >= X_MIN && value <= X_MAX))
     {
-        printf("Введите температуру от 10 до 70: ");
-        scanf("%lf", &X[i]);
-
-        while (X[i] < 10 || X[i] > 70)
-        {
-            printf("Ошибка. Введите температуру от 10 до 70: ");
-            scanf("%lf", &X[i]);
-        }
-
-        q[i] = Q(X[i]);
-
-        printf("Q = %.2f", q[i]);
-
-        if (q[i] > 64.32)
-            printf(" Превышение UCL");
-        else
-            printf(" Норма");
-
-        printf("\n");
-
-        if (i < 20)
-        {
-            a[i] = q[i];
-            sum = sum + q[i];
-        }
+        return 0;
     }
 
-    sred = sum / 20;
-
-    for (int i = 0; i < 19; i++)
+    while (isspace((unsigned char)*end))
     {
-        for (int j = 0; j < 19 - i; j++)
-        {
-            if (a[j] > a[j + 1])
-            {
-                t = a[j];
-                a[j] = a[j + 1];
-                a[j + 1] = t;
-            }
-        }
+        end++;
     }
 
-    med = (a[9] + a[10]) / 2;
+    if (*end != '\0')
+    {
+        return 0;
+    }
 
-    printf("\nСреднее значение: %.2f\n", sred);
-    printf("Медиана: %.2f\n", med);
+    *temperature = value;
+    return 1;
+}
 
-    return 0;
+double compute_q(double temperature)
+{
+    if (temperature < 25.0)
+    {
+        return 3.0 * (temperature - 25.0) + 10.0;
+    }
+
+    if (temperature <= 45.0)
+    {
+        return 2.0 * sqrt(temperature - 25.0) + 45.0;
+    }
+
+    return (temperature - 45.0) * (temperature - 45.0) / 4.0 + 55.0;
+}
+
+int check_control(double q_value)
+{
+    return q_value > UCL;
 }
