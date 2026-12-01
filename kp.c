@@ -1,3 +1,7 @@
+#ifdef _MSC_VER
+#define _CRT_SECURE_NO_WARNINGS
+#endif
+
 #include <ctype.h>
 #include <math.h>
 #include <stdio.h>
@@ -8,11 +12,22 @@
 #include <windows.h>
 #endif
 
-#define MEASUREMENT_COUNT 50
 #define X_MIN 10.0
 #define X_MAX 70.0
 #define UCL 64.32
-#define INPUT_SIZE 128
+#define INPUT_SIZE 1024
+#define DEFAULT_FILENAME "measurements.txt"
+
+enum line_status
+{
+    LINE_OK,
+    LINE_INVALID,
+    LINE_END,
+    LINE_IO_ERROR
+};
+
+/* Читает одну строку целиком и возвращает состояние чтения. */
+enum line_status read_line(FILE *stream, char *line, size_t capacity);
 
 /* Читает температуру из строки. Возвращает 1 при успехе и 0 при ошибке. */
 int read_temperature(const char *input, double *temperature);
@@ -23,59 +38,159 @@ double compute_q(double temperature);
 /* Возвращает 1 при превышении UCL и 0 в остальных случаях. */
 int check_control(double q_value);
 
+/* Обрабатывает открытый файл и возвращает код завершения программы. */
+int process_measurements(FILE *file, int stop_on_error);
+
 int main(void)
 {
-    char input[INPUT_SIZE];
-    double temperature;
-    double q_value;
-    int measurement;
-    int extra_char;
-    int state;
+    char filename[INPUT_SIZE];
+    char mode[INPUT_SIZE];
+    const char *path;
+    FILE *file;
+    int result;
 
 #ifdef _WIN32
     SetConsoleOutputCP(CP_UTF8);
+    SetConsoleCP(GetACP());
 #endif
 
     puts("Программа мониторинга температуры сырья.");
-    printf("Вычисляет Q(X) и сравнивает его с верхней границей UCL = %.2f.\n", UCL);
-    printf("Введите %d измерений. Для дробной части используйте точку.\n\n",
-           MEASUREMENT_COUNT);
+    printf("Верхняя контрольная граница UCL = %.2f.\n", UCL);
+    printf("Путь к файлу (Enter — %s): ", DEFAULT_FILENAME);
+    fflush(stdout);
 
-    for (measurement = 1; measurement <= MEASUREMENT_COUNT;)
+    if (read_line(stdin, filename, sizeof filename) != LINE_OK)
     {
-        printf("Измерение %d из %d. Введите температуру от %.0f до %.0f °C: ",
-               measurement, MEASUREMENT_COUNT, X_MIN, X_MAX);
-        fflush(stdout);
+        fputs("Не удалось прочитать путь к файлу.\n", stderr);
+        return EXIT_FAILURE;
+    }
+    path = filename[0] == '\0' ? DEFAULT_FILENAME : filename;
 
-        if (fgets(input, sizeof input, stdin) == NULL)
+    puts("1 — пропускать ошибочные строки (по умолчанию).");
+    puts("2 — остановиться на первой ошибочной строке.");
+    printf("Режим обработки: ");
+    fflush(stdout);
+
+    if (read_line(stdin, mode, sizeof mode) != LINE_OK ||
+        (mode[0] != '\0' && strcmp(mode, "1") != 0 && strcmp(mode, "2") != 0))
+    {
+        fputs("Неизвестный режим. Введите 1 или 2.\n", stderr);
+        return EXIT_FAILURE;
+    }
+
+    file = fopen(path, "rb");
+    if (file == NULL)
+    {
+        fprintf(stderr, "Не удалось открыть файл «%s». Проверьте путь и доступ.\n", path);
+        return EXIT_FAILURE;
+    }
+
+    result = process_measurements(file, strcmp(mode, "2") == 0);
+    if (fclose(file) != 0)
+    {
+        fputs("Ошибка при закрытии файла.\n", stderr);
+        return EXIT_FAILURE;
+    }
+    return result;
+}
+
+enum line_status read_line(FILE *stream, char *line, size_t capacity)
+{
+    size_t length = 0;
+    int character;
+    int invalid = 0;
+
+    while ((character = fgetc(stream)) != EOF && character != '\n')
+    {
+        if (character == '\0' || length == capacity - 1)
         {
-            fputs("\nВвод прерван до завершения всех измерений.\n", stderr);
+            invalid = 1;
+        }
+        else
+        {
+            line[length++] = (char)character;
+        }
+    }
+
+    if (ferror(stream))
+    {
+        return LINE_IO_ERROR;
+    }
+    if (character == EOF && length == 0 && !invalid)
+    {
+        return LINE_END;
+    }
+    if (length > 0 && line[length - 1] == '\r')
+    {
+        length--;
+    }
+
+    line[length] = '\0';
+    return invalid ? LINE_INVALID : LINE_OK;
+}
+
+int process_measurements(FILE *file, int stop_on_error)
+{
+    char line[INPUT_SIZE];
+    const char *record;
+    enum line_status status;
+    size_t line_number = 0;
+    size_t valid_count = 0;
+    size_t invalid_count = 0;
+    double temperature;
+    double q_value;
+    int state;
+
+    while ((status = read_line(file, line, sizeof line)) != LINE_END)
+    {
+        if (status == LINE_IO_ERROR)
+        {
+            fputs("Ошибка чтения файла.\n", stderr);
             return EXIT_FAILURE;
         }
 
-        if (strchr(input, '\n') == NULL && !feof(stdin))
+        record = line;
+        if (status == LINE_OK && line_number == 0 && strncmp(line, "\xEF\xBB\xBF", 3) == 0)
         {
-            do
+            record += 3;
+            if (*record == '\0' && feof(file))
             {
-                extra_char = getchar();
-            } while (extra_char != '\n' && extra_char != EOF);
-
-            puts("Слишком длинная строка. Повторите ввод.");
-            continue;
+                break;
+            }
         }
 
-        if (!read_temperature(input, &temperature))
+        line_number++;
+        if (status == LINE_INVALID || !read_temperature(record, &temperature))
         {
-            puts("Ошибка ввода. Введите одно число из указанного диапазона.");
+            fprintf(stderr, "Строка %zu: ожидается одно число от %.0f до %.0f °C.\n",
+                    line_number, X_MIN, X_MAX);
+            if (stop_on_error)
+            {
+                return EXIT_FAILURE;
+            }
+            invalid_count++;
             continue;
         }
 
         q_value = compute_q(temperature);
         state = check_control(q_value);
-
-        printf("Q = %.2f. %s\n", q_value,
+        printf("Строка %zu | X = %.2f °C | Q = %.2f | %s\n", line_number,
+               temperature, q_value,
                state ? "Превышение UCL" : "Верхняя граница не превышена");
-        measurement++;
+        valid_count++;
+    }
+
+    if (line_number == 0)
+    {
+        fputs("Входной файл пуст.\n", stderr);
+        return EXIT_FAILURE;
+    }
+
+    printf("Конец файла. Обработано: %zu. Пропущено: %zu.\n", valid_count, invalid_count);
+    if (valid_count == 0)
+    {
+        fputs("В файле нет корректных измерений.\n", stderr);
+        return EXIT_FAILURE;
     }
 
     return EXIT_SUCCESS;
