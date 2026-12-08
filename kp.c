@@ -18,6 +18,8 @@
 #define INPUT_SIZE 1024
 #define DEFAULT_FILENAME "measurements.txt"
 
+enum process_state { NORMAL, ALARM };
+
 enum line_status
 {
     LINE_OK,
@@ -37,6 +39,7 @@ double compute_q(double temperature);
 
 /* Возвращает 1 при превышении UCL и 0 в остальных случаях. */
 int check_control(double q_value);
+enum process_state get_state(int exceeded);
 
 /* Обрабатывает открытый файл и возвращает код завершения программы. */
 int process_measurements(FILE *file, int stop_on_error);
@@ -139,7 +142,7 @@ int process_measurements(FILE *file, int stop_on_error)
     size_t invalid_count = 0;
     double temperature;
     double q_value;
-    int state;
+    enum process_state state;
 
     while ((status = read_line(file, line, sizeof line)) != LINE_END)
     {
@@ -173,10 +176,10 @@ int process_measurements(FILE *file, int stop_on_error)
         }
 
         q_value = compute_q(temperature);
-        state = check_control(q_value);
+        state = get_state(check_control(q_value));
         printf("Строка %zu | X = %.2f °C | Q = %.2f | %s\n", line_number,
                temperature, q_value,
-               state ? "Превышение UCL" : "Верхняя граница не превышена");
+               state == ALARM ? "ALARM: превышение UCL" : "NORMAL: граница не превышена");
         valid_count++;
     }
 
@@ -239,4 +242,9 @@ double compute_q(double temperature)
 int check_control(double q_value)
 {
     return q_value > UCL;
+}
+
+enum process_state get_state(int exceeded)
+{
+    return exceeded ? ALARM : NORMAL;
 }
