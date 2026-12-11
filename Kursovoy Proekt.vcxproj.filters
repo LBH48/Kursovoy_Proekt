@@ -18,5 +18,9 @@
     <ClCompile Include="kp.c">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
+    <ClCompile Include="monitor.c">
+      <Filter>Исходные файлы</Filter>
+    </ClCompile>
+    <ClInclude Include="monitor.h" />
   </ItemGroup>
 </Project>
