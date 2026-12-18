@@ -1,2 +1,90 @@
-<?xml version='1.0' encoding='utf-8'?>
-<mxfile host="app.diagrams.net"><diagram name="calculation"><mxGraphModel grid="1" page="1"><root><mxCell id="0" /><mxCell id="1" parent="0" /><mxCell id="v0" value="Получить X" vertex="1" parent="1" style="shape=parallelogram;whiteSpace=wrap;html=0;fontSize=15;fillColor=#ffffff;strokeColor=#334155;"><mxGeometry as="geometry" x="280" y="15" width="220" height="75" /></mxCell><mxCell id="v1" value="X &lt; 25?" vertex="1" parent="1" style="rhombus;whiteSpace=wrap;html=0;fontSize=15;fillColor=#ffffff;strokeColor=#334155;"><mxGeometry as="geometry" x="280" y="130" width="220" height="75" /></mxCell><mxCell id="v2" value="Q = 3(X − 25) + 10" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontSize=15;fillColor=#ffffff;strokeColor=#334155;"><mxGeometry as="geometry" x="15" y="245" width="220" height="75" /></mxCell><mxCell id="v3" value="X ≤ 45?" vertex="1" parent="1" style="rhombus;whiteSpace=wrap;html=0;fontSize=15;fillColor=#ffffff;strokeColor=#334155;"><mxGeometry as="geometry" x="545" y="245" width="220" height="75" /></mxCell><mxCell id="v4" value="Q = 2√(X − 25) + 45" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontSize=15;fillColor=#ffffff;strokeColor=#334155;"><mxGeometry as="geometry" x="280" y="360" width="220" height="75" /></mxCell><mxCell id="v5" value="Q = (X − 45)² / 4 + 55" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontSize=15;fillColor=#ffffff;strokeColor=#334155;"><mxGeometry as="geometry" x="810" y="360" width="220" height="75" /></mxCell><mxCell id="v6" value="Вернуть Q" vertex="1" parent="1" style="rounded=1;arcSize=50;whiteSpace=wrap;html=0;fontSize=15;fillColor=#ffffff;strokeColor=#334155;"><mxGeometry as="geometry" x="280" y="475" width="220" height="75" /></mxCell><mxCell id="e0" value="" edge="1" parent="1" source="v0" target="v1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;fontSize=14;labelBackgroundColor=#ffffff;"><mxGeometry as="geometry" relative="1" /></mxCell><mxCell id="e1" value="Да" edge="1" parent="1" source="v1" target="v2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;fontSize=14;labelBackgroundColor=#ffffff;"><mxGeometry as="geometry" relative="1" /></mxCell><mxCell id="e2" value="Нет" edge="1" parent="1" source="v1" target="v3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;fontSize=14;labelBackgroundColor=#ffffff;"><mxGeometry as="geometry" relative="1" /></mxCell><mxCell id="e3" value="Да" edge="1" parent="1" source="v3" target="v4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;fontSize=14;labelBackgroundColor=#ffffff;"><mxGeometry as="geometry" relative="1" /></mxCell><mxCell id="e4" value="Нет" edge="1" parent="1" source="v3" target="v5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;fontSize=14;labelBackgroundColor=#ffffff;"><mxGeometry as="geometry" relative="1" /></mxCell><mxCell id="e5" value="" edge="1" parent="1" source="v2" target="v6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;fontSize=14;labelBackgroundColor=#ffffff;"><mxGeometry as="geometry" relative="1" /></mxCell><mxCell id="e6" value="" edge="1" parent="1" source="v4" target="v6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;fontSize=14;labelBackgroundColor=#ffffff;"><mxGeometry as="geometry" relative="1" /></mxCell><mxCell id="e7" value="" edge="1" parent="1" source="v5" target="v6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;fontSize=14;labelBackgroundColor=#ffffff;"><mxGeometry as="geometry" relative="1" /></mxCell></root></mxGraphModel></diagram></mxfile>
+<?xml version='1.0' encoding='UTF-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram name="Расчёт показателя Q" id="algorithm">
+    <mxGraphModel grid="1" page="1" pageWidth="840" pageHeight="650" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="start" value="Начало" parent="1" vertex="1" style="rounded=1;arcSize=100;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#000000;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#101010;fillColor=#ffffff;">
+          <mxGeometry x="338.0" y="18.0" width="164" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="X" value="Температура X" parent="1" vertex="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;fixedSize=1;size=18;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#000000;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#101010;fillColor=#ffffff;">
+          <mxGeometry x="310.0" y="105.0" width="220" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="low" value="X &lt; 25?" parent="1" vertex="1" style="rhombus;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#000000;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#101010;fillColor=#ffffff;">
+          <mxGeometry x="325.0" y="194.0" width="190" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="high" value="X ≤ 45?" parent="1" vertex="1" style="rhombus;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#000000;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#101010;fillColor=#ffffff;">
+          <mxGeometry x="325.0" y="334.0" width="190" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="q1" value="Q = 3(X − 25) + 10" parent="1" vertex="1" style="rounded=0;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#000000;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#101010;fillColor=#ffffff;">
+          <mxGeometry x="30.0" y="353.0" width="220" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="q2" value="Q = 2√(X − 25) + 45" parent="1" vertex="1" style="rounded=0;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#000000;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#101010;fillColor=#ffffff;">
+          <mxGeometry x="310.0" y="473.0" width="220" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="q3" value="Q = (X − 45)² / 4 + 55" parent="1" vertex="1" style="rounded=0;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#000000;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#101010;fillColor=#ffffff;">
+          <mxGeometry x="588.0" y="473.0" width="224" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="end" value="Вернуть Q" parent="1" vertex="1" style="rounded=1;arcSize=100;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#000000;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#101010;fillColor=#ffffff;">
+          <mxGeometry x="322.0" y="586.0" width="196" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" source="start" target="X" parent="1" style="edgeStyle=none;rounded=0;html=0;strokeWidth=1.5;strokeColor=#101010;endArrow=block;endFill=1;endSize=8;exitX=.5;exitY=1;entryX=.5;entryY=0;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" source="X" target="low" parent="1" style="edgeStyle=none;rounded=0;html=0;strokeWidth=1.5;strokeColor=#101010;endArrow=block;endFill=1;endSize=8;exitX=.5;exitY=1;entryX=.5;entryY=0;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" source="low" target="q1" parent="1" style="edgeStyle=none;rounded=0;html=0;strokeWidth=1.5;strokeColor=#101010;endArrow=block;endFill=1;endSize=8;exitX=0;exitY=.5;entryX=.5;entryY=0;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="140" y="240" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="L3" value="Да" parent="1" vertex="1" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#000000;align=center;verticalAlign=middle;">
+          <mxGeometry x="267.0" y="212.0" width="44" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" source="low" target="high" parent="1" style="edgeStyle=none;rounded=0;html=0;strokeWidth=1.5;strokeColor=#101010;endArrow=block;endFill=1;endSize=8;exitX=.5;exitY=1;entryX=.5;entryY=0;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="L4" value="Нет" parent="1" vertex="1" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#000000;align=center;verticalAlign=middle;">
+          <mxGeometry x="423.0" y="295.0" width="44" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" edge="1" source="high" target="q2" parent="1" style="edgeStyle=none;rounded=0;html=0;strokeWidth=1.5;strokeColor=#101010;endArrow=block;endFill=1;endSize=8;exitX=.5;exitY=1;entryX=.5;entryY=0;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="L5" value="Да" parent="1" vertex="1" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#000000;align=center;verticalAlign=middle;">
+          <mxGeometry x="421.0" y="436.0" width="44" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" edge="1" source="high" target="q3" parent="1" style="edgeStyle=none;rounded=0;html=0;strokeWidth=1.5;strokeColor=#101010;endArrow=block;endFill=1;endSize=8;exitX=1;exitY=.5;entryX=.5;entryY=0;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="700" y="380" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="L6" value="Нет" parent="1" vertex="1" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#000000;align=center;verticalAlign=middle;">
+          <mxGeometry x="528.0" y="352.0" width="44" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" edge="1" source="q2" target="end" parent="1" style="edgeStyle=none;rounded=0;html=0;strokeWidth=1.5;strokeColor=#101010;endArrow=block;endFill=1;endSize=8;exitX=.5;exitY=1;entryX=.5;entryY=0;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" edge="1" source="q1" target="end" parent="1" style="edgeStyle=none;rounded=0;html=0;strokeWidth=1.5;strokeColor=#101010;endArrow=block;endFill=1;endSize=8;exitX=.5;exitY=1;entryX=0;entryY=.5;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="140" y="608" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e9" edge="1" source="q3" target="end" parent="1" style="edgeStyle=none;rounded=0;html=0;strokeWidth=1.5;strokeColor=#101010;endArrow=block;endFill=1;endSize=8;exitX=.5;exitY=1;entryX=1;entryY=.5;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="700" y="608" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
