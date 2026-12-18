@@ -14,39 +14,25 @@ void print_help(void)
     puts("Пропуск позволяет продолжить чтение после ошибки в строке.");
 }
 
-void change_limits(struct settings *options, int change_ucl)
+int read_setting(const char *prompt, double *value)
 {
     char input[INPUT_SIZE];
-    double low, high;
 
-    puts(change_ucl ? "Новая граница UCL:" : "Нижняя граница температуры:");
-    if (read_line(stdin, input, sizeof input) == LINE_OK && parse_number(input, &low))
-    {
-        if (change_ucl)
-        {
-            options->ucl = low;
-            return;
-        }
-        puts("Верхняя граница температуры:");
-        if (read_line(stdin, input, sizeof input) == LINE_OK &&
-            parse_number(input, &high) && X_MIN <= low && low < high && high <= X_MAX)
-        {
-            options->low = low;
-            options->high = high;
-            return;
-        }
-    }
-    fputs("Настройки оставлены без изменений. Нужны числа, для X: 10 <= min < max <= 70.\n",
-          stderr);
+    puts(prompt);
+    if (read_line(stdin, input, sizeof input) != LINE_OK)
+        return 0;
+
+    return parse_number(input, value);
 }
 
 int run_menu(struct settings *options)
 {
     char input[INPUT_SIZE];
+    double low, high;
     enum line_status status;
     int result = EXIT_SUCCESS;
 
-    for (;;)
+    while (1)
     {
         printf("\nИсточник: %s   UCL = %.10g   X от %.10g до %.10g °C\n",
                options->path, options->ucl, options->low, options->high);
@@ -57,6 +43,8 @@ int run_menu(struct settings *options)
         puts("3  Сменить режим ошибок      4  Изменить UCL");
         puts("5  Задать диапазон X         6  Сменить режим контроля");
         puts("7  Справка                   0  Выход");
+        printf("Выберите пункт: ");
+        fflush(stdout);
         status = read_line(stdin, input, sizeof input);
         if (status == LINE_END)
             return result;
@@ -91,8 +79,24 @@ int run_menu(struct settings *options)
             options->errors = options->errors == SKIP ? STOP : SKIP;
             break;
         case '4':
+            if (!read_setting("Введите UCL:", &options->ucl))
+                fputs("Нужно число. UCL оставлена без изменений.\n", stderr);
+            break;
         case '5':
-            change_limits(options, input[0] == '4');
+            if (!read_setting("Нижняя граница температуры:", &low) ||
+                !read_setting("Верхняя граница температуры:", &high))
+            {
+                fputs("Нужно ввести два числа. Диапазон оставлен без изменений.\n", stderr);
+                break;
+            }
+            if (low < X_MIN || high > X_MAX || low >= high)
+            {
+                fputs("Нужно 10 <= min < max <= 70. Диапазон оставлен без изменений.\n",
+                      stderr);
+                break;
+            }
+            options->low = low;
+            options->high = high;
             break;
         case '6':
             options->mode = options->mode == SUMMARY ? CONTROL : SUMMARY;

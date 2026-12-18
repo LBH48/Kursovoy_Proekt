@@ -10,15 +10,11 @@
 #include "menu.h"
 #include "io.h"
 
-/** Выбирает диалог или однократную обработку потока.
- * @param argc Число аргументов с именем программы.
- * @param argv Имя программы и необязательный путь или ключ.
- * @return Ноль при успехе, ненулевой код при ошибке.
- */
+/* В argv[1] можно передать имя файла или ключ запуска.
+   Возвращает 0 при успешной работе, при ошибке — ненулевой код. */
 int main(int argc, char *argv[])
 {
     struct settings options = {"measurements.txt", DEFAULT_UCL, X_MIN, X_MAX, SKIP, SUMMARY};
-    int interactive = 1;
 
     puts("Контроль температуры сырья: расчёт Q и проверка верхней границы.");
     if (argc > 2)
@@ -33,20 +29,19 @@ int main(int argc, char *argv[])
             print_help();
             return EXIT_SUCCESS;
         }
-        if (strcmp(argv[1], "--menu") != 0)
-            return run_source(argv[1], &options);
-    }
-    else
-    {
-        /* В C99 нет стандартной проверки, подключён ли терминал. */
-#if defined(_WIN32)
-        interactive = _isatty(_fileno(stdin));
-#elif defined(__unix__) || defined(__APPLE__)
-        interactive = isatty(STDIN_FILENO);
-#endif
+        if (strcmp(argv[1], "--menu") == 0)
+            return run_menu(&options);
+
+        return run_source(argv[1], &options);
     }
 
-    if (!interactive)
+    /* При запуске с перенаправлением вместо команд поступают температуры. */
+#if defined(_WIN32)
+    if (!_isatty(_fileno(stdin)))
         return run_source("-", &options);
+#elif defined(__unix__) || defined(__APPLE__)
+    if (!isatty(STDIN_FILENO))
+        return run_source("-", &options);
+#endif
     return run_menu(&options);
 }

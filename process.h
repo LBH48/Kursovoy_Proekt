@@ -22,24 +22,14 @@ struct settings
     enum control_mode mode;
 };
 
-/** Вычисляет показатель по одному из трёх участков формулы.
- * @param temperature Проверенная температура сырья в градусах Цельсия.
- * @return Значение Q без округления.
- */
-double compute_q(double temperature);
+/* По температуре x в градусах Цельсия вычисляет показатель Q. */
+double compute_q(double x);
 
-/** Сравнивает показатель с верхней контрольной границей.
- * @param q_value Текущее значение Q.
- * @param ucl Граница, заданная в меню.
- * @return ALARM при превышении, иначе NORMAL.
- */
-enum process_state evaluate_state(double q_value, double ucl);
+/* Возвращает ALARM, если q больше границы ucl, иначе NORMAL. */
+enum process_state evaluate_state(double q, double ucl);
 
-/** Читает и проверяет измерения по одному до конца потока или ошибки.
- * @param file Открытый поток измерений.
- * @param options Диапазон, UCL и режимы текущего запуска.
- * @return EXIT_SUCCESS при наличии обработанных данных, EXIT_FAILURE при сбое.
- */
+/* Читает температуры из file с настройками options.
+   Возвращает 0 при успешной обработке, при сбое или отсутствии данных — код ошибки. */
 int process_measurements(FILE *file, const struct settings *options);
 
 #endif

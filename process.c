@@ -4,24 +4,25 @@
 #include "process.h"
 #include "io.h"
 
-double compute_q(double temperature)
+double compute_q(double x)
 {
-    if (temperature < NORMAL_LOW)
-    {
-        return 3.0 * (temperature - NORMAL_LOW) + 10.0;
-    }
+    double d;
 
-    if (temperature <= NORMAL_HIGH)
-    {
-        return 2.0 * sqrt(temperature - NORMAL_LOW) + 45.0;
-    }
+    if (x < NORMAL_LOW)
+        return 3 * (x - NORMAL_LOW) + 10;
 
-    return (temperature - NORMAL_HIGH) * (temperature - NORMAL_HIGH) / 4.0 + 55.0;
+    if (x <= NORMAL_HIGH)
+        return 2 * sqrt(x - NORMAL_LOW) + 45;
+
+    d = x - NORMAL_HIGH;
+    return d * d / 4 + 55;
 }
 
-enum process_state evaluate_state(double q_value, double ucl)
+enum process_state evaluate_state(double q, double ucl)
 {
-    return q_value > ucl ? ALARM : NORMAL;
+    if (q > ucl)
+        return ALARM;
+    return NORMAL;
 }
 
 int process_measurements(FILE *file, const struct settings *options)
@@ -40,6 +41,8 @@ int process_measurements(FILE *file, const struct settings *options)
             fputs("Ошибка чтения данных.\n", stderr);
             return EXIT_FAILURE;
         }
+
+        /* В начале файла может быть метка UTF-8. */
         record = line;
         if (number == 0 && strncmp(line, "\xEF\xBB\xBF", 3) == 0)
             record += 3;
@@ -54,6 +57,7 @@ int process_measurements(FILE *file, const struct settings *options)
             invalid++;
             continue;
         }
+
         q = compute_q(x);
         state = evaluate_state(q, options->ucl);
         printf("%3zu | X = %8.3f °C | Q = %9.4f | %s\n",
@@ -62,11 +66,13 @@ int process_measurements(FILE *file, const struct settings *options)
         if (state == ALARM)
             alarms++;
     }
+
     if (valid == 0)
     {
         fputs(number == 0 ? "Источник пуст.\n" : "Нет корректных измерений.\n", stderr);
         return EXIT_FAILURE;
     }
+
     printf("Обработано: %zu. Пропущено: %zu.\n", valid, invalid);
     if (options->mode == SUMMARY)
         printf("NORMAL: %zu. ALARM: %zu. Доля превышений: %.2f %%.\n",
