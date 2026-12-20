@@ -1,111 +1,109 @@
-#include <stdlib.h>
+#include <float.h>
 #include <string.h>
 #include "menu.h"
 #include "io.h"
 
-void print_help(void)
-{
+/* Краткая справка доступна из меню и по ключу --help. */
+void print_help(void) {
     puts("kp [файл | - | --menu | --help]");
-    puts("Без параметров откроется меню. При перенаправлении читаются измерения.");
-    puts("Вместо пути можно указать минус для ввода с клавиатуры.");
-    puts("Вводите по одному числу в строке, дробную часть отделяйте точкой.");
+    puts("Без параметров открывается меню. Для чтения из stdin укажите минус.");
+    puts("Пишите по одному числу в строке. Дробную часть отделяйте точкой.");
     puts("Конец ввода: Ctrl+Z и Enter в Windows, Ctrl+D в Linux.");
-    puts("При Q > UCL выводится ALARM, при Q <= UCL выводится NORMAL.");
-    puts("Пропуск позволяет продолжить чтение после ошибки в строке.");
+    puts("Если Q > UCL, выводится ALARM, иначе NORMAL.");
+    puts("При пропуске ошибки программа переходит к следующей строке.");
 }
 
-int read_setting(const char *prompt, double *value)
-{
-    char input[INPUT_SIZE];
-
-    puts(prompt);
-    if (read_line(stdin, input, sizeof input) != LINE_OK)
-        return 0;
-
-    return parse_number(input, value);
+/* Перед выбором команды показываем, с какими параметрами пройдёт проверка. */
+void print_menu(const char *path, struct settings options) {
+    printf("\nИсточник: %s   UCL = %.10g   X от %.10g до %.10g °C\n",
+           path, options.ucl, options.low, options.high);
+    printf("Ошибки: %s. Режим: %s.\n",
+           options.errors == SKIP ? "пропуск" : "остановка",
+           options.mode == SUMMARY ? "контроль и статистика" : "контроль");
+    puts("1  Обработать измерения      2  Сменить источник");
+    puts("3  Сменить режим ошибок      4  Изменить UCL");
+    puts("5  Задать диапазон X         6  Сменить режим контроля");
+    puts("7  Справка                   0  Выход");
+    printf("Выберите пункт: ");
 }
 
-int run_menu(struct settings *options)
-{
-    char input[INPUT_SIZE];
+/* Меняем обе границы сразу, только если они введены верно. */
+struct settings change_range(struct settings options) {
     double low, high;
-    enum line_status status;
-    int result = EXIT_SUCCESS;
+    int count;
 
-    while (1)
-    {
-        printf("\nИсточник: %s   UCL = %.10g   X от %.10g до %.10g °C\n",
-               options->path, options->ucl, options->low, options->high);
-        printf("Ошибки: %s. Режим: %s.\n",
-               options->errors == SKIP ? "пропуск" : "остановка",
-               options->mode == SUMMARY ? "контроль и статистика" : "контроль");
-        puts("1  Обработать измерения      2  Сменить источник");
-        puts("3  Сменить режим ошибок      4  Изменить UCL");
-        puts("5  Задать диапазон X         6  Сменить режим контроля");
-        puts("7  Справка                   0  Выход");
-        printf("Выберите пункт: ");
-        fflush(stdout);
-        status = read_line(stdin, input, sizeof input);
-        if (status == LINE_END)
-            return result;
-        if (status == LINE_IO_ERROR)
-        {
-            fputs("Ошибка чтения меню.\n", stderr);
-            return EXIT_FAILURE;
-        }
-        if (status != LINE_OK || strlen(input) != 1)
-        {
-            fputs("Введите номер пункта меню.\n", stderr);
+    puts("Нижняя граница температуры:");
+    count = scanf("%lf", &low);
+    if (!finish_line(stdin) || count != 1) {
+        fprintf(stderr, "Нужно число. Диапазон оставлен без изменений.\n");
+        return options;
+    }
+
+    puts("Верхняя граница температуры:");
+    count = scanf("%lf", &high);
+    if (finish_line(stdin) && count == 1 && X_MIN <= low && low < high && high <= X_MAX) {
+        options.low = low;
+        options.high = high;
+    } else {
+        fprintf(stderr, "Нужно 10 <= min < max <= 70. Диапазон оставлен без изменений.\n");
+    }
+    return options;
+}
+
+/* Настройки сохраняются между обработками в пределах одного запуска. */
+int run_menu(struct settings options) {
+    char path[256] = DEFAULT_FILE;
+    char choice;
+    double ucl;
+    int count, result = 0;
+
+    while (1) {
+        print_menu(path, options);
+        if (scanf(" %c", &choice) != 1)
+            return ferror(stdin) ? 1 : result;
+        if (!finish_line(stdin)) {
+            fprintf(stderr, "Введите один пункт меню.\n");
             continue;
         }
-        switch (input[0])
-        {
+
+        switch (choice) {
         case '0':
             return result;
         case '1':
-            if (strcmp(options->path, "-") == 0)
+            if (strcmp(path, "-") == 0)
                 puts("По одному числу в строке. Конец ввода: Ctrl+Z и Enter или Ctrl+D.");
-            result = run_source(options->path, options);
+            result = run_source(path, options);
             break;
         case '2':
             puts("Путь к файлу или минус для ввода с клавиатуры:");
-            status = read_line(stdin, input, sizeof input);
-            if (status == LINE_OK && input[0] != '\0')
-                strcpy(options->path, input);
-            else
-                fputs("Источник не изменён.\n", stderr);
+            count = scanf("%255[^\n]", path);
+            if (!finish_line(stdin) || count != 1) {
+                strcpy(path, DEFAULT_FILE);
+                fprintf(stderr, "Неверное имя. Выбран файл %s.\n", path);
+            }
             break;
         case '3':
-            options->errors = options->errors == SKIP ? STOP : SKIP;
+            options.errors = options.errors == SKIP ? STOP : SKIP;
             break;
         case '4':
-            if (!read_setting("Введите UCL:", &options->ucl))
-                fputs("Нужно число. UCL оставлена без изменений.\n", stderr);
+            puts("Введите UCL:");
+            count = scanf("%lf", &ucl);
+            if (finish_line(stdin) && count == 1 && ucl >= -DBL_MAX && ucl <= DBL_MAX)
+                options.ucl = ucl;
+            else
+                fprintf(stderr, "Нужно число. UCL оставлена без изменений.\n");
             break;
         case '5':
-            if (!read_setting("Нижняя граница температуры:", &low) ||
-                !read_setting("Верхняя граница температуры:", &high))
-            {
-                fputs("Нужно ввести два числа. Диапазон оставлен без изменений.\n", stderr);
-                break;
-            }
-            if (low < X_MIN || high > X_MAX || low >= high)
-            {
-                fputs("Нужно 10 <= min < max <= 70. Диапазон оставлен без изменений.\n",
-                      stderr);
-                break;
-            }
-            options->low = low;
-            options->high = high;
+            options = change_range(options);
             break;
         case '6':
-            options->mode = options->mode == SUMMARY ? CONTROL : SUMMARY;
+            options.mode = options.mode == SUMMARY ? CONTROL : SUMMARY;
             break;
         case '7':
             print_help();
             break;
         default:
-            fputs("Неизвестный пункт меню.\n", stderr);
+            fprintf(stderr, "Неизвестный пункт меню.\n");
         }
     }
 }

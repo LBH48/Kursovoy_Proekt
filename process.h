@@ -5,31 +5,30 @@
 
 #define X_MIN 10.0
 #define X_MAX 70.0
-#define DEFAULT_UCL 64.32
-#define INPUT_SIZE 1024
 #define NORMAL_LOW 25.0
 #define NORMAL_HIGH 45.0
+#define DEFAULT_UCL 64.32
 
 enum process_state { NORMAL, ALARM };
 enum error_mode { SKIP, STOP };
 enum control_mode { CONTROL, SUMMARY };
 
-struct settings
-{
-    char path[INPUT_SIZE];
-    double ucl, low, high;
-    enum error_mode errors;
-    enum control_mode mode;
+struct settings {
+    double ucl;                /* Верхняя контрольная граница Q */
+    double low;                /* Минимальная температура */
+    double high;               /* Максимальная температура */
+    enum error_mode errors;    /* Пропуск строки или остановка */
+    enum control_mode mode;    /* Вывод с итогами или без них */
 };
 
-/* По температуре x в градусах Цельсия вычисляет показатель Q. */
+/* Вычисляет Q для температуры x в градусах Цельсия. */
 double compute_q(double x);
 
-/* Возвращает ALARM, если q больше границы ucl, иначе NORMAL. */
+/* Возвращает ALARM, если q превышает ucl, иначе NORMAL. */
 enum process_state evaluate_state(double q, double ucl);
 
-/* Читает температуры из file с настройками options.
-   Возвращает 0 при успешной обработке, при сбое или отсутствии данных — код ошибки. */
-int process_measurements(FILE *file, const struct settings *options);
+/* Проверяет измерения из потока file по заданным настройкам.
+   Возвращает 0 при успехе и 1 при ошибке или отсутствии данных. */
+int process_measurements(FILE *file, struct settings options);
 
 #endif

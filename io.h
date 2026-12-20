@@ -3,18 +3,18 @@
 
 #include "process.h"
 
-enum line_status { LINE_OK, LINE_INVALID, LINE_END, LINE_IO_ERROR };
+#define DEFAULT_FILE "measurements.txt"
 
-/* Читает из stream строку в буфер line размером capacity байт.
-   По результату отличаем готовую строку от конца файла и ошибки. */
-enum line_status read_line(FILE *stream, char *line, size_t capacity);
+/* Дочитывает строку из file. Возвращает 1, если за значением
+   остались только пробелы или табуляция, иначе 0. */
+int finish_line(FILE *file);
 
-/* Если в строке input одно число, записывает его по адресу value
-   и возвращает 1. При ошибке возвращает 0. */
-int parse_number(const char *input, double *value);
+/* Открывает файл path или выбирает stdin для знака минуса.
+   При ошибке открытия возвращает NULL. */
+FILE *open_source(const char *path);
 
-/* Обрабатывает файл path или стандартный ввод при path = "-".
-   Использует настройки options и возвращает код завершения обработки. */
-int run_source(const char *path, const struct settings *options);
+/* Запускает обработку источника path с настройками options.
+   Возвращает результат обработки или 1 при ошибке файла. */
+int run_source(const char *path, struct settings options);
 
 #endif

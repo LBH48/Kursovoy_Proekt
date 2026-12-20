@@ -1,11 +1,9 @@
-#include <stdlib.h>
-#include <string.h>
 #include <math.h>
 #include "process.h"
 #include "io.h"
 
-double compute_q(double x)
-{
+/* Границы участков формулы не меняются при настройке диапазона ввода. */
+double compute_q(double x) {
     double d;
 
     if (x < NORMAL_LOW)
@@ -18,64 +16,72 @@ double compute_q(double x)
     return d * d / 4 + 55;
 }
 
-enum process_state evaluate_state(double q, double ucl)
-{
+/* При равенстве с верхней границей превышения нет. */
+enum process_state evaluate_state(double q, double ucl) {
     if (q > ucl)
         return ALARM;
     return NORMAL;
 }
 
-int process_measurements(FILE *file, const struct settings *options)
-{
-    char line[INPUT_SIZE];
-    const char *record;
-    enum line_status status;
-    size_t number = 0, valid = 0, invalid = 0, alarms = 0;
+/* Каждую строку проверяем и выводим результат до чтения следующей. */
+int process_measurements(FILE *file, struct settings options) {
+    int number = 0, valid = 0, invalid = 0, alarms = 0;
+    int correct;
+    char newline[2];
     double x, q;
     enum process_state state;
 
-    while ((status = read_line(file, line, sizeof line)) != LINE_END)
-    {
-        if (status == LINE_IO_ERROR)
-        {
-            fputs("Ошибка чтения данных.\n", stderr);
-            return EXIT_FAILURE;
+    while (1) {
+        /* Иначе %lf пропустит пустую строку и собьёт нумерацию. */
+        if (fscanf(file, "%*[ \t\r]") == EOF)
+            break;
+
+        number++;
+        if (fscanf(file, "%1[\n]", newline) == 1)
+            correct = 0;
+        else {
+            correct = fscanf(file, "%lf", &x) == 1;
+            if (!finish_line(file))
+                correct = 0;
         }
 
-        /* В начале файла может быть метка UTF-8. */
-        record = line;
-        if (number == 0 && strncmp(line, "\xEF\xBB\xBF", 3) == 0)
-            record += 3;
-        number++;
-        if (status == LINE_INVALID || !parse_number(record, &x) ||
-            x < options->low || x > options->high)
-        {
-            fprintf(stderr, "Строка %zu: нужно число от %.10g до %.10g °C.\n",
-                    number, options->low, options->high);
-            if (options->errors == STOP)
-                return EXIT_FAILURE;
+        if (ferror(file))
+            break;
+
+        if (!correct || !(x >= options.low && x <= options.high)) {
+            fprintf(stderr, "Строка %d: нужно число от %.10g до %.10g °C.\n",
+                    number, options.low, options.high);
+            if (options.errors == STOP)
+                return 1;
             invalid++;
             continue;
         }
 
         q = compute_q(x);
-        state = evaluate_state(q, options->ucl);
-        printf("%3zu | X = %8.3f °C | Q = %9.4f | %s\n",
+        state = evaluate_state(q, options.ucl);
+        printf("%3d | X = %8.3f °C | Q = %9.4f | %s\n",
                number, x, q, state == ALARM ? "ALARM" : "NORMAL");
+
         valid++;
         if (state == ALARM)
             alarms++;
     }
 
-    if (valid == 0)
-    {
-        fputs(number == 0 ? "Источник пуст.\n" : "Нет корректных измерений.\n", stderr);
-        return EXIT_FAILURE;
+    if (ferror(file)) {
+        fprintf(stderr, "Ошибка чтения данных.\n");
+        return 1;
+    }
+    if (valid == 0) {
+        if (number == 0)
+            fprintf(stderr, "Источник пуст.\n");
+        else
+            fprintf(stderr, "Нет корректных измерений.\n");
+        return 1;
     }
 
-    printf("Обработано: %zu. Пропущено: %zu.\n", valid, invalid);
-    if (options->mode == SUMMARY)
-        printf("NORMAL: %zu. ALARM: %zu. Доля превышений: %.2f %%.\n",
+    printf("Обработано: %d. Пропущено: %d.\n", valid, invalid);
+    if (options.mode == SUMMARY)
+        printf("NORMAL: %d. ALARM: %d. Доля превышений: %.2f %%.\n",
                valid - alarms, alarms, 100.0 * alarms / valid);
-    return EXIT_SUCCESS;
+    return 0;
 }
