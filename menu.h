@@ -1,7 +1,11 @@
+/* Любых Егор, бИЦТ-261. Вариант 25. */
 #ifndef MENU_H
 #define MENU_H
 
+/* Настройка контроля через меню. */
 #include "process.h"
+
+#define PATH_SIZE 256
 
 /* Показывает способы запуска и правила ввода измерений. */
 void print_help(void);

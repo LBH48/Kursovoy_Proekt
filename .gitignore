@@ -39,3 +39,6 @@ Win32/
 *~
 *.dtmp
 .$*.drawio.bkp
+
+# Отчёт программы
+/results.txt
