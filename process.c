@@ -5,17 +5,6 @@
 #include "io.h"
 #include "stats.h"
 
-/* Итоги одной серии. Среднее и медиана нужны только для полной выборки. */
-struct totals {
-	int valid;         /* Принятые измерения */
-	int invalid;       /* Пропущенные строки */
-	int alarms;        /* Превышения UCL */
-	double average;    /* Среднее Q */
-	double middle;     /* Медиана Q */
-};
-
-static void print_summary(FILE *out, struct totals total, enum control_mode mode);
-
 /* Возвращает Q по температуре x. Коэффициенты заданы формулой варианта 25. */
 double compute_q(double x) {
 	double d;
@@ -101,7 +90,7 @@ int process_measurements(FILE *file, FILE *report, struct settings options) {
 }
 
 /* Выводит итоги total в поток out. Состав отчёта определяется режимом mode. */
-static void print_summary(FILE *out, struct totals total, enum control_mode mode) {
+void print_summary(FILE *out, struct totals total, enum control_mode mode) {
 	fprintf(out, "Обработано: %d. Пропущено: %d.\n", total.valid, total.invalid);
 	if (mode == CONTROL)
 		return;

@@ -52,6 +52,28 @@ FILE *open_source(const char *path) {
 	return file;
 }
 
+/* Печатает одинаковую строку настроек на экране и в отчёте. */
+void print_header(FILE *out, const char *path, struct settings options) {
+	fprintf(out, "Источник: %s   UCL = %.10g   X от %.10g до %.10g °C\n",
+			path, options.ucl, options.low, options.high);
+}
+
+/* Проверяет запись и закрывает отчёт. Возвращает 1 при ошибке. */
+int close_report(FILE *report) {
+	int result = 0;
+
+	if (fflush(report) != 0 || ferror(report)) {
+		fprintf(stderr, "Ошибка записи в %s.\n", REPORT_FILE);
+		result = 1;
+	}
+	if (fclose(report) != 0) {
+		fprintf(stderr, "Ошибка закрытия %s.\n", REPORT_FILE);
+		result = 1;
+	}
+
+	return result;
+}
+
 /* Обрабатывает источник path с настройками options и дописывает отчёт.
  * При ошибке закрытия входа сохраняет код обработки. Сбой записи даёт код 1. */
 int run_source(const char *path, struct settings options) {
@@ -75,10 +97,10 @@ int run_source(const char *path, struct settings options) {
 		return 1;
 	}
 
-	printf("Источник: %s   UCL = %.10g   X от %.10g до %.10g °C\n",
-		   file == stdin ? "stdin" : path, options.ucl, options.low, options.high);
-	fprintf(report, "\nИсточник: %s   UCL = %.10g   X от %.10g до %.10g °C\n",
-			file == stdin ? "stdin" : path, options.ucl, options.low, options.high);
+	if (file == stdin)
+		path = "stdin";
+	print_header(stdout, path, options);
+	print_header(report, path, options);
 	result = process_measurements(file, report, options);
 
 	/* Сбрасываем признак конца ввода, чтобы снова читать команды меню. */
@@ -90,14 +112,7 @@ int run_source(const char *path, struct settings options) {
 	if (result != 0)
 		fprintf(report, "Обработка не завершена.\n");
 
-	if (fflush(report) != 0 || ferror(report)) {
-		fprintf(stderr, "Ошибка записи в %s.\n", REPORT_FILE);
-		result = 1;
-	}
-	if (fclose(report) != 0) {
-		fprintf(stderr, "Ошибка закрытия %s.\n", REPORT_FILE);
-		result = 1;
-	}
-
+	if (close_report(report) != 0)
+		return 1;
 	return result;
 }

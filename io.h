@@ -18,6 +18,12 @@ int read_measurement(FILE *file, double low, double high, double *px);
 /* Открывает файл или выбирает stdin для минуса. При ошибке возвращает NULL. */
 FILE *open_source(const char *path);
 
+/* Выводит имя источника и настройки серии в поток out. */
+void print_header(FILE *out, const char *path, struct settings options);
+
+/* Закрывает отчёт. Возвращает 0 при успехе и 1 при ошибке записи или закрытия. */
+int close_report(FILE *report);
+
 /* Запускает обработку, закрывает файлы и возвращает код завершения. */
 int run_source(const char *path, struct settings options);
 

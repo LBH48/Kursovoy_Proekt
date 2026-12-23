@@ -1,5 +1,6 @@
 /* Любых Егор, бИЦТ-261. Вариант 25. */
 /* Меню, выбор источника и настройка границ. */
+#include <float.h>
 #include <string.h>
 #include "menu.h"
 #include "io.h"
@@ -93,10 +94,11 @@ int run_menu(struct settings options) {
 		case '4':
 			puts("Введите UCL:");
 			count = scanf("%lf", &ucl);
-			if (line_is_clean(stdin) && count == 1)
+			/* У границы должно быть конечное числовое значение. */
+			if (line_is_clean(stdin) && count == 1 && ucl >= -DBL_MAX && ucl <= DBL_MAX)
 				options.ucl = ucl;
 			else
-				fprintf(stderr, "Нужно число. UCL оставлена без изменений.\n");
+				fprintf(stderr, "Нужно конечное число. UCL оставлена без изменений.\n");
 			break;
 		case '5':
 			options = change_range(options);

@@ -8,19 +8,19 @@
         <mxCell id="start" parent="1" vertex="1" style="rounded=1;arcSize=100;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#000000;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#101010;fillColor=#ffffff;" value="Начало">
           <mxGeometry as="geometry" x="230" y="20" width="180" height="44" />
         </mxCell>
-        <mxCell id="in" parent="1" vertex="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;fixedSize=1;size=18;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#000000;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#101010;fillColor=#ffffff;" value="Итоги серии из n верных измерений,&#10;режим и первые min(n, 20) значений Q&#10;для режима статистики">
+        <mxCell id="in" parent="1" vertex="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;fixedSize=1;size=18;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#000000;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#101010;fillColor=#ffffff;" value="Итоги серии, режим контроля,&#10;выборка из первых значений Q">
           <mxGeometry as="geometry" x="118" y="102" width="404" height="76" />
         </mxCell>
         <mxCell id="mode" parent="1" vertex="1" style="rhombus;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#000000;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#101010;fillColor=#ffffff;" value="Выбран режим&#10;со статистикой?">
           <mxGeometry as="geometry" x="180" y="220" width="280" height="112" />
         </mxCell>
-        <mxCell id="count" parent="1" vertex="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;fixedSize=1;size=18;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#000000;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#101010;fillColor=#ffffff;" value="Вывести число NORMAL, ALARM&#10;и долю превышений">
+        <mxCell id="count" parent="1" vertex="1" style="rounded=0;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#000000;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#101010;fillColor=#ffffff;" value="Определить число NORMAL, ALARM&#10;и долю превышений">
           <mxGeometry as="geometry" x="142" y="378" width="356" height="58" />
         </mxCell>
         <mxCell id="n" parent="1" vertex="1" style="rhombus;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#000000;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#101010;fillColor=#ffffff;" value="n ≥ 20?">
           <mxGeometry as="geometry" x="187" y="482" width="266" height="108" />
         </mxCell>
-        <mxCell id="small" parent="1" vertex="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;fixedSize=1;size=18;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#000000;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#101010;fillColor=#ffffff;" value="Сообщить, сколько&#10;значений Q получено">
+        <mxCell id="small" parent="1" vertex="1" style="rounded=0;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#000000;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#101010;fillColor=#ffffff;" value="Указать в итогах размер&#10;неполной выборки">
           <mxGeometry as="geometry" x="501" y="504" width="290" height="64" />
         </mxCell>
         <mxCell id="avg" parent="1" vertex="1" style="rounded=0;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#000000;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#101010;fillColor=#ffffff;" value="Сложить первые 20 значений Q&#10;и разделить сумму на 20">
@@ -29,13 +29,13 @@
         <mxCell id="sort" parent="1" vertex="1" style="rounded=0;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#000000;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#101010;fillColor=#ffffff;" value="Отсортировать выборку пузырьком">
           <mxGeometry as="geometry" x="124" y="742" width="392" height="56" />
         </mxCell>
-        <mxCell id="mid" parent="1" vertex="1" style="rounded=0;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#000000;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#101010;fillColor=#ffffff;" value="Медиана = (Q[9] + Q[10]) / 2">
+        <mxCell id="mid" parent="1" vertex="1" style="rounded=0;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#000000;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#101010;fillColor=#ffffff;" value="Полусумма 10-го и 11-го элементов">
           <mxGeometry as="geometry" x="124" y="838" width="392" height="56" />
         </mxCell>
-        <mxCell id="write" parent="1" vertex="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;fixedSize=1;size=18;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#000000;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#101010;fillColor=#ffffff;" value="Вывести среднее и медиану&#10;на экран и в файл">
+        <mxCell id="write" parent="1" vertex="1" style="rounded=0;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#000000;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#101010;fillColor=#ffffff;" value="Включить среднее и медиану в итоги">
           <mxGeometry as="geometry" x="121" y="933" width="398" height="58" />
         </mxCell>
-        <mxCell id="end" parent="1" vertex="1" style="rounded=1;arcSize=100;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#000000;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#101010;fillColor=#ffffff;" value="Конец">
+        <mxCell id="end" parent="1" vertex="1" style="rounded=1;arcSize=100;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#000000;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#101010;fillColor=#ffffff;" value="Вывести итоги">
           <mxGeometry as="geometry" x="230" y="1032" width="180" height="44" />
         </mxCell>
         <mxCell id="start_in" source="start" target="in" edge="1" parent="1" style="edgeStyle=none;rounded=0;html=0;strokeWidth=1.5;strokeColor=#101010;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;">

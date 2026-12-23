@@ -24,6 +24,18 @@ struct settings {
 	enum control_mode mode;    /* Вывод с итогами или без них */
 };
 
+/* Итоги одной серии. Среднее и медиана нужны только для полной выборки. */
+struct totals {
+	int valid;         /* Принятые измерения */
+	int invalid;       /* Пропущенные строки */
+	int alarms;        /* Превышения UCL */
+	double average;    /* Среднее Q */
+	double middle;     /* Медиана Q */
+};
+
+/* Выводит итоги серии в выбранный поток с учётом режима. */
+void print_summary(FILE *out, struct totals total, enum control_mode mode);
+
 /* Вычисляет Q для температуры x в градусах Цельсия. */
 double compute_q(double x);
 
